@@ -125,7 +125,7 @@ input,select{font:inherit}
 .sheet h2 button.on{background:var(--dark);color:#fff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .row label{min-width:70px;color:var(--sub)}
-.row input[type=text],.row input[type=number]{padding:9px 10px;border:1px solid #9aa3b2;border-radius:10px;font-size:18px;-webkit-user-select:text;user-select:text}
+.row input[type=text],.row input[type=number],.row input[type=password]{padding:9px 10px;border:1px solid #9aa3b2;border-radius:10px;font-size:18px;-webkit-user-select:text;user-select:text}
 .seg{padding:10px 18px;font-weight:800;font-size:18px}
 .seg.on{background:var(--dark);color:#fff;border-color:var(--dark)}
 .seg.t.on{background:var(--tc);border-color:var(--tc)}
@@ -178,7 +178,9 @@ function loadDB(){
   if(!DB.cur||!DB.days[DB.cur])openDay(today());
   for(const m of DB.members){const p=localStorage.getItem(PK+m.id);if(p)PH[m.id]=p}
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){alert('저장 공간이 부족합니다. [백업]으로 내보낸 뒤 오래된 날짜를 지워 주세요.')}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){alert('저장 공간이 부족합니다. [백업]으로 내보낸 뒤 오래된 날짜를 지워 주세요.')}
+  if(typeof SY!=='undefined'&&SY.token){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,15000)}}
+let _u=0;const uid=()=>{_u=Math.max(Date.now(),_u+1);return _u};   // 기기가 달라도 겹치지 않는 번호(시각 기반)
 function openDay(date){if(!DB.days[date])DB.days[date]={date,roster:{},quarters:[],curQ:null,qmin:8};DB.cur=date;save()}
 const day=()=>DB.days[DB.cur];
 const Q=()=>day().quarters.find(q=>q.id===day().curQ);
@@ -232,7 +234,7 @@ function renderHome(){
   const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const inTeam=t=>DB.members.filter(m=>d.roster[m.id]===t), pool=DB.members.filter(m=>!d.roster[m.id]&&!m.hidden);
   app.innerHTML=`<div class="hbar"><h1>클러치 기록</h1><input type="date" id="dpick" value="${d.date}"><span class="wd">${dlabel(d.date)}</span><span class="sp"></span>
-     <button data-act="box">박스스코어</button><button data-act="season">시즌 기록</button><button data-act="backup">백업·가져오기</button></div>
+     <button data-act="box">박스스코어</button><button data-act="season">시즌 기록</button><button data-act="backup" id="cloud">${cloudLabel()}</button></div>
    <div class="home">
     ${standalone?'':`<div class="banner">아이패드에 설치하기: 사파리 아래(또는 위)의 <b>공유 버튼 → "홈 화면에 추가"</b>. 그 뒤로는 홈 화면의 아이콘으로 열면 인터넷 없이(비행기 모드에서도) 작동합니다. <span id="offl"></span></div>`}
     <div class="sec"><h2>경기 기록 <small>${d.quarters.length?d.quarters.length+'개 쿼터':'아직 없음'}</small><span class="sp"></span>
@@ -303,9 +305,9 @@ const teamOnCourt=(q,w)=>isUnk(w)?w[1]:q.teams.find(t=>court(q)[t].includes(w));
 const armedOk=(w,t)=>armed&&w!==armed.not&&(!armed.teams||armed.teams.includes(t));
 function arm(a){armed=a;clearTimeout(armTimer);armTimer=setTimeout(()=>{armed=null;if(view==='game')renderGame()},a.ms)}
 function disarm(){armed=null;clearTimeout(armTimer)}
-function add(q,e){e.id=DB.seq++;e.t=Date.now();if(q.clk)e.c=Math.round(clockLeft(q));q.ev.push(e);save();return e}
+function add(q,e){e.id=uid();e.t=Date.now();if(q.clk)e.c=Math.round(clockLeft(q));q.ev.push(e);save();return e}
 function pickPlayer(w){const q=Q(),t=teamOnCourt(q,w);
-  if(subIn){if(subIn.t!==t||isUnk(w))return;const g=DB.seq;add(q,{k:'out',who:w,team:t,g});add(q,{k:'in',who:subIn.w,team:t,g});flash(nameOf(w)+' ↔ '+nameOf(subIn.w)+' 교체');subIn=null;return renderGame()}
+  if(subIn){if(subIn.t!==t||isUnk(w))return;const g=uid();add(q,{k:'out',who:w,team:t,g});add(q,{k:'in',who:subIn.w,team:t,g});flash(nameOf(w)+' ↔ '+nameOf(subIn.w)+' 교체');subIn=null;return renderGame()}
   if(armed&&!sel.who&&!sel.act){if(armedOk(w,t)){const a=armed;disarm();return commit(w,a.act)}disarm()}
   sel.who=sel.who===w?null:w;if(sel.who&&sel.act)return commit(sel.who,sel.act);renderGame()}
 function pickAct(id){disarm();subIn=null;if(id==='and1')return and1();sel.act=sel.act===id?null:id;if(sel.who&&sel.act)return commit(sel.who,sel.act);renderGame()}
@@ -494,11 +496,96 @@ function seasonCsv(){const s=seasonData(),q=v=>'"'+String(v).replace(/"/g,'""')+
     r.fgm,r.fga,p(r.fgm,r.fga),r.tpm,r.tpa,p(r.tpm,r.tpa),r.ftm,r.fta,p(r.ftm,r.fta),r.oreb,r.dreb,r.oreb+r.dreb,r.ast,r.stl,r.blk,r.to,r.pf].map(q).join(',')));
   shareFile(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}),`클러치_시즌기록_${seaRange==='all'?'전체':seaRange}.csv`,'text/csv')}
 
+/* ── 온라인 저장(2026-12-02 원장님: 경기장엔 인터넷이 없지만 그 뒤엔 와이파이를 쓴다 → 인터넷이 될 때 자동으로 올려 두기)
+   저장 곳: 원장님 GitHub의 '비공개' 저장소(파일로 저장: members.json, days/<날짜>.json, photos/<회원>.txt). 연결 열쇠(토큰)는 이 기기에만 두고 백업 파일에도 넣지 않는다.
+   규칙: 온라인 쪽만 바뀐 파일은 받아 오고, 이 기기에서 바뀐 파일은 올린다. 둘 다 바뀌었으면 이 기기 것을 올린다(같은 날을 두 기기에서 처음 만든 경우엔 기록이 더 많은 쪽). ── */
+const SYK='clutch_sync_v1';
+let SY=null,syBusy=false,syTimer=null,syPending=false;
+try{SY=JSON.parse(localStorage.getItem(SYK))}catch(e){}
+if(!SY)SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};
+const sySave=()=>localStorage.setItem(SYK,JSON.stringify(SY));
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length};
+const b64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+async function gh(method,path,body,raw){
+  const r=await fetch(`https://api.github.com/repos/${SY.repo}${path==null?'':'/contents/'+path}`,{method,cache:'no-store',body:body?JSON.stringify(body):undefined,
+    headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(r.status===404)return null;
+  if(!r.ok){const e=new Error(r.status===401?'연결 열쇠(토큰)가 틀리거나 기한이 지났습니다':r.status===403?'권한이 없습니다(토큰 권한을 확인하세요)':'온라인 저장 오류 '+r.status);e.status=r.status;throw e}
+  return raw?r.text():r.json()}
+const dayUsed=d=>d.quarters.length||Object.keys(d.roster).length;
+function localFiles(){const f={'members.json':JSON.stringify({members:DB.members})};
+  for(const d in DB.days)if(dayUsed(DB.days[d]))f['days/'+d+'.json']=JSON.stringify(DB.days[d]);
+  for(const id in PH)f['photos/'+id+'.txt']=PH[id];return f}
+function applyRemote(p,t){
+  if(p==='members.json')DB.members=JSON.parse(t).members||[];
+  else if(p.startsWith('days/')){const d=JSON.parse(t);DB.days[d.date]=d}
+  else if(p.startsWith('photos/')){const id=p.slice(7,-4);PH[id]=t;try{localStorage.setItem(PK+id,t)}catch(e){}}}
+const evCount=d=>d.quarters.reduce((x,q)=>x+q.ev.length,0);
+async function sync(manual){
+  if(!SY.token||!SY.repo||syBusy)return;
+  if(!navigator.onLine){if(manual)flash('인터넷에 연결되어 있지 않습니다');return}
+  syBusy=true;cloudUI();let changed=false;
+  try{
+    const remote={},m=await gh('GET','members.json');if(m)remote['members.json']=m.sha;
+    for(const dir of ['days','photos']){const l=await gh('GET',dir);if(Array.isArray(l))l.forEach(x=>remote[x.path]=x.sha)}
+    for(const p of SY.del.slice()){if(remote[p]){await gh('DELETE',p,{message:'delete '+p,sha:remote[p]});delete remote[p]}SY.del=SY.del.filter(x=>x!==p);delete SY.sha[p];delete SY.h[p]}
+    let local=localFiles();
+    for(const p in remote){if(remote[p]===SY.sha[p])continue;                       // 온라인 쪽이 바뀌었거나 새로 생긴 파일
+      const mine=local[p];let take=mine==null||hash(mine)===SY.h[p],t=null;       // 이 기기에 없거나, 이 기기에서는 안 바뀐 파일 → 받는다
+      if(!take&&SY.h[p]===undefined){                                              // 한 번도 맞춘 적 없는데 양쪽에 다 있음
+        if(p.startsWith('days/')){t=await gh('GET',p,null,true);take=t!=null&&evCount(JSON.parse(t))>evCount(DB.days[p.slice(5,-5)])}
+        else take=SY.first==='pull'||(p==='members.json'&&!DB.members.length)}
+      if(take){if(t==null)t=await gh('GET',p,null,true);if(t!=null){applyRemote(p,t);SY.sha[p]=remote[p];SY.h[p]=hash(t);changed=true}}}
+    if(changed){if(!DB.days[DB.cur])openDay(today());localStorage.setItem(LS,JSON.stringify(DB));local=localFiles()}
+    for(const p in local){const h=hash(local[p]);if(h===SY.h[p]&&remote[p])continue;   // 이 기기에서 바뀐 파일 → 올린다
+      const r=await gh('PUT',p,{message:'update '+p,content:b64(local[p]),sha:remote[p]});SY.sha[p]=r.content.sha;SY.h[p]=h}
+    SY.last=Date.now();SY.err='';SY.first='';syPending=false;
+  }catch(e){SY.err=e.message||'동기화 실패'}
+  syBusy=false;sySave();
+  if(changed&&modal.style.display!=='flex')render();
+  cloudUI();if(manual)flash(SY.err||'온라인 저장 완료')}
+function cloudLabel(){if(!SY.token)return '백업·온라인 저장';if(syBusy)return '☁ 저장 중…';if(SY.err)return '☁ 오류';if(syPending)return '☁ 올릴 것 있음';
+  return SY.last?'☁ 저장됨 '+new Date(SY.last).toTimeString().slice(0,5):'☁ 연결됨'}
+function cloudUI(){const b=$('#cloud');if(b)b.textContent=cloudLabel();const s=$('#systat');if(s)s.textContent=syStatus()}
+function syStatus(){return syBusy?'저장하는 중입니다…':SY.err?'오류: '+SY.err:(SY.last?'마지막 저장 '+dlabel(today())+' '+new Date(SY.last).toTimeString().slice(0,5):'아직 저장한 적 없음')+(syPending?' · 아직 올리지 않은 변경이 있습니다(인터넷이 되면 자동으로 올립니다)':'')}
+async function syConnect(){const repo=$('#syRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('#syTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok)return alert('저장소 이름(예: mcmenglish/clutch-data)과 연결 열쇠를 모두 넣어 주세요.');
+  SY={repo,token:tok,sha:{},h:{},del:[],last:0,err:'',first:''};
+  try{const r=await gh('GET',null);if(!r)throw new Error('저장소를 찾을 수 없습니다(이름과 토큰 권한을 확인하세요)');
+    if(!r.private&&!confirm('이 저장소는 공개 상태입니다. 회원 이름과 사진이 누구에게나 보이게 됩니다. 그래도 연결할까요?'))throw new Error('연결을 취소했습니다');
+    const has=await gh('GET','members.json'),mine=DB.members.length||Object.values(DB.days).some(dayUsed);
+    if(has&&mine)SY.first=confirm('온라인에 저장된 자료가 이미 있습니다.\n\n[확인] 온라인 자료를 이 기기로 가져오기 (이 기기에만 있는 회원·사진은 지워집니다)\n[취소] 이 기기의 자료를 온라인에 올리기')?'pull':'push';
+    if(SY.first==='pull'){DB.members=[];Object.keys(PH).forEach(k=>localStorage.removeItem(PK+k));PH={}}
+  }catch(e){alert(e.message);SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};sySave();return backupSheet()}
+  sySave();await sync(true);backupSheet();if(view==='home')renderHome()}
+
+/* ── 새 선수 넣기: 이름·사진·팀을 한 화면에서. [저장하고 다음 사람]으로 여러 명을 이어서 ── */
+let draft=null;
+function newMemberSheet(keepTeam){draft={name:'',num:'',guest:false,photo:null,team:keepTeam||''};drawDraft()}
+function drawDraft(){const d=draft;
+  show(`<h2>새 선수 넣기<span class="sp"></span><button data-act="close">닫기</button></h2>
+   <div class="row"><button data-act="photo" data-id="draft" style="border:none;background:none"><span class="ph" style="width:120px;height:120px;font-size:15px">${d.photo?`<img src="${d.photo}">`:'사진 없음'}</span></button>
+     <div><button data-act="photo" data-id="draft" style="padding:10px 14px;font-weight:700">사진 찍기 · 고르기</button><div class="note" style="margin-top:6px">얼굴이 가운데 오도록 정면에서.<br>사진은 나중에 넣어도 됩니다.</div></div></div>
+   <div class="row"><label>이름</label><input type="text" id="dname" value="${esc(d.name)}" style="width:220px" placeholder="이름">
+     <label style="min-width:auto">등번호</label><input type="number" id="dnum" value="${esc(d.num)}" style="width:90px" inputmode="numeric" placeholder="없음"></div>
+   <div class="row"><label>오늘 팀</label>${TEAMS.map(x=>`<button class="seg t t${x} ${d.team===x?'on':''}" data-act="draftSet" data-k="team" data-v="${x}">${x}팀</button>`).join('')}
+     <button class="seg ${!d.team?'on':''}" data-act="draftSet" data-k="team" data-v="">안 옴</button></div>
+   <div class="row"><label>구분</label><button class="seg ${!d.guest?'on':''}" data-act="draftSet" data-k="guest" data-v="">정회원</button><button class="seg ${d.guest?'on':''}" data-act="draftSet" data-k="guest" data-v="1">오늘만 온 게스트</button></div>
+   <div class="row"><span class="sp" style="flex:1"></span><button class="seg" data-act="draftSave" data-next="1">저장하고 다음 사람</button><button class="big" data-act="draftSave">저장</button></div>`,true);
+  setTimeout(()=>{const n=$('#dname');if(n&&!n.value)n.focus()},50)}
+function draftRead(){const n=$('#dname'),u=$('#dnum');if(n)draft.name=n.value.trim();if(u)draft.num=u.value}
+
 /* ── 백업·가져오기 ── */
 function backupSheet(){const days=Object.keys(DB.days).sort().reverse();
   show(`<h2>백업·가져오기<span class="sp"></span><button data-act="close">닫기</button></h2>
    <div class="note">모든 자료는 이 기기 안에만 저장됩니다. 경기 날마다 끝나면 백업 파일을 한 번 내보내 두세요(카톡 '나에게 보내기'나 파일 앱에 저장).</div>
    <div class="row"><button class="seg" data-act="expAll">전체 백업 내보내기</button><button class="seg" data-act="imp">백업·회원 명단 파일 가져오기</button></div>
+   <h2 style="margin-top:14px;font-size:17px">☁ 온라인 저장 (와이파이가 될 때 자동)</h2>
+   ${SY.token?`<div class="row" style="margin:4px 0"><b style="color:#15803d">연결됨</b><span class="note">${esc(SY.repo)}</span></div><div class="note" id="systat">${esc(syStatus())}</div>
+     <div class="row"><button class="seg" data-act="syNow">지금 저장·불러오기</button><button class="seg danger" data-act="syOff">연결 끊기</button></div>`
+   :`<div class="note">기록·회원·사진을 원장님의 비공개 저장소에 자동으로 올려 둡니다. 다른 기기(PC 등)에서도 같은 저장소에 연결하면 같은 자료가 보입니다. 연결 열쇠는 이 기기에만 저장됩니다.</div>
+     <div class="row"><label>저장소</label><input type="text" id="syRepo" placeholder="예: mcmenglish/clutch-data" style="width:320px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+     <div class="row"><label>연결 열쇠</label><input type="password" id="syTok" placeholder="github_pat_… 붙여넣기" style="width:380px" autocomplete="off"><button class="seg" data-act="syConnect">연결</button></div>`}
    <h2 style="margin-top:14px;font-size:17px">저장된 날짜</h2>
    ${days.map(x=>`<div class="lrow"><b>${dlabel(x)}</b><span class="note">쿼터 ${DB.days[x].quarters.length}개 · 선수 ${Object.values(DB.days[x].roster).filter(Boolean).length}명</span><span class="sp"></span>
      <button data-act="goDay" data-d="${x}">${x===DB.cur?'지금 날짜':'이 날짜 열기'}</button>${x===DB.cur?'':`<button class="danger" data-act="delDay" data-d="${x}">지우기</button>`}</div>`).join('')}
@@ -508,13 +595,15 @@ function importData(j){
   if(j.type==='clutch-backup'&&j.db){if(!confirm('이 기기의 자료를 백업 파일 내용으로 바꿉니다. 계속할까요?'))return;
     Object.keys(localStorage).filter(k=>k.startsWith(PK)).forEach(k=>localStorage.removeItem(k));DB=j.db;PH=j.photos||{};for(const k in PH)try{localStorage.setItem(PK+k,PH[k])}catch(e){}save();flash('백업을 가져왔습니다')}
   else if(j.type==='clutch-members'&&j.members){let n=0,u=0;for(const x of j.members){let m=DB.members.find(y=>y.name===x.name);
-      if(!m){m={id:'m'+DB.seq++,name:x.name,num:x.num,guest:!!x.guest};DB.members.push(m);n++}else{u++;if(m.num==null&&x.num!=null)m.num=x.num}
+      if(!m){m={id:'m'+uid().toString(36),name:x.name,num:x.num,guest:!!x.guest};DB.members.push(m);n++}else{u++;if(m.num==null&&x.num!=null)m.num=x.num}
       if(x.photo&&!PH[m.id]){PH[m.id]=x.photo;try{localStorage.setItem(PK+m.id,x.photo)}catch(e){}}}save();flash(`회원 ${n}명 추가, ${u}명은 이미 있음`)}
   else alert('클러치 기록 파일이 아닙니다.');hide();render()}
 async function setPhoto(id,file){const img=await loadImg(URL.createObjectURL(file));if(!img)return alert('사진을 읽지 못했습니다');
   const s=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=360;
   cv.getContext('2d').drawImage(img,(img.width-s)/2,Math.max(0,(img.height-s)*0.35),s,s,0,0,360,360);
-  PH[id]=cv.toDataURL('image/jpeg',0.86);try{localStorage.setItem(PK+id,PH[id])}catch(e){alert('저장 공간이 부족합니다')}memberSheet(id);renderHome()}
+  const url=cv.toDataURL('image/jpeg',0.86);
+  if(id==='draft'){draft.photo=url;return drawDraft()}
+  PH[id]=url;try{localStorage.setItem(PK+id,url)}catch(e){alert('저장 공간이 부족합니다')}save();memberSheet(id);renderHome()}
 
 /* ── 누르기 처리 ── */
 const A={
@@ -525,7 +614,7 @@ const A={
   newQ(){if(!TEAMS.some(t=>Object.values(day().roster).includes(t)))return alert('먼저 아래에서 오늘 팀 명단을 정해 주세요.');newQSheet.pair=null;newQSheet.lu=null;newQSheet()},
   nqPair(d){newQSheet.pair=+d.i;newQSheet.lu=null;drawNewQ()},
   nqP(d){const l=newQSheet.lu[d.t],i=l.indexOf(d.id);i<0?l.push(d.id):l.splice(i,1);drawNewQ()},
-  nqGo(d){const p=[['A','B'],['B','C'],['A','C']][newQSheet.pair],q={id:'q'+DB.seq++,teams:p.slice(),gq:+d.gq,start:{},ev:[],done:false,clk:null};p.forEach(t=>q.start[t]=newQSheet.lu[t].slice());
+  nqGo(d){const p=[['A','B'],['B','C'],['A','C']][newQSheet.pair],q={id:'q'+uid(),teams:p.slice(),gq:+d.gq,start:{},ev:[],done:false,clk:null};p.forEach(t=>q.start[t]=newQSheet.lu[t].slice());
     day().quarters.push(q);day().curQ=q.id;save();hide();sel={who:null,act:null};subIn=null;disarm();view='game';renderGame();wake()},
   openQ(d){const q=day().quarters.find(x=>x.id===d.id);q.done=false;day().curQ=q.id;save();view='game';renderGame();wake()},
   delQ(d){const q=day().quarters.find(x=>x.id===d.id);if(!confirm(`${q.teams.join(':')} ${q.gq}쿼터 기록 ${q.ev.length}개를 지울까요? 되돌릴 수 없습니다.`))return;day().quarters=day().quarters.filter(x=>x!==q);if(day().curQ===q.id)day().curQ=null;save();renderHome()},
@@ -538,22 +627,33 @@ const A={
   rebFlip(d){const e=Q().ev.find(x=>x.id===+d.id);e.off=e.off?0:1;save();logSheet();renderGame()},
   lineup(d){lineupSheet(d.t)},
   luToggle(d){const q=Q(),on=court(q)[d.t];add(q,{k:on.includes(d.id)?'out':'in',who:d.id,team:d.t});lineupSheet(d.t);renderGame()},
-  move(d){const q=Q(),g=DB.seq;if(!confirm(`${nameOf(d.id)} 선수를 ${d.to}팀으로 옮길까요?`))return;
+  move(d){const q=Q(),g=uid();if(!confirm(`${nameOf(d.id)} 선수를 ${d.to}팀으로 옮길까요?`))return;
     if(court(q)[d.from].includes(d.id))add(q,{k:'out',who:d.id,team:d.from,g});add(q,{k:'move',who:d.id,from:d.from,to:d.to,team:d.to,g});day().roster[d.id]=d.to;save();
     flash(nameOf(d.id)+' → '+d.to+'팀');lineupSheet(d.from);renderGame()},
+  syConnect(){syConnect()}, syNow(){sync(true)},
+  syOff(){if(!confirm('이 기기의 온라인 저장 연결을 끊을까요? (온라인에 올린 자료와 이 기기의 자료는 그대로 남습니다)'))return;SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};sySave();backupSheet();cloudUI()},
+  draftSet(d){draftRead();draft[d.k]=d.k==='guest'?!!d.v:d.v;drawDraft()},
+  draftSave(d){draftRead();if(!draft.name)return alert('이름을 적어 주세요.');
+    let name=draft.name;if(draft.guest&&!/\(G\)$/.test(name))name+='(G)';
+    if(DB.members.some(m=>m.name===name&&!m.hidden)&&!confirm(name+' 이름이 이미 있습니다. 그래도 새로 넣을까요?'))return;
+    const m={id:'m'+uid().toString(36),name,num:draft.num===''?null:+draft.num,guest:draft.guest};DB.members.push(m);
+    if(draft.photo){PH[m.id]=draft.photo;try{localStorage.setItem(PK+m.id,draft.photo)}catch(e){}}
+    if(draft.team)day().roster[m.id]=draft.team;save();flash(name+' 추가');
+    if(d.next)newMemberSheet(draft.team);else hide();if(view==='home')renderHome()},
   season(){seasonSheet()}, seaMode(d){seaMode=d.k;seasonSheet()}, seaSort(d){seaSort=d.k;seasonSheet()}, seaGuest(){seaGuest=!seaGuest;seasonSheet()}, seaCsv(){seasonCsv()},
   box(){boxSheet()}, boxG(d){boxKey=d.k;boxQ=0;boxSheet()}, boxQ(d){boxQ=+d.q;boxSheet()}, boxImg(){boxImage()},
   backup(){backupSheet()}, expAll(){exportAll()}, imp(){$('#jfile').value='';$('#jfile').click()},
   goDay(d){openDay(d.d);hide();view='home';renderHome()},
-  delDay(d){if(!confirm(dlabel(d.d)+' 기록을 모두 지울까요? 되돌릴 수 없습니다.'))return;delete DB.days[d.d];save();backupSheet()},
+  delDay(d){if(!confirm(dlabel(d.d)+' 기록을 모두 지울까요? 되돌릴 수 없습니다.'+(SY.token?' 온라인에 저장된 것도 지워집니다.':'')))return;delete DB.days[d.d];
+    if(SY.token){SY.del.push('days/'+d.d+'.json');sySave()}save();backupSheet()},
   member(d){memberSheet(d.id)},
   assign(d){const dy=day();if(d.t)dy.roster[d.id]=d.t;else delete dy.roster[d.id];save();if(d.stay)memberSheet(d.id);if(view==='home')renderHome()},
   guest(d){const m=mem(d.id);m.guest=!m.guest;save();memberSheet(d.id)},
-  addMember(){const n=prompt('새 선수 이름');if(!n||!n.trim())return;const m={id:'m'+DB.seq++,name:n.trim(),num:null,guest:false};DB.members.push(m);save();renderHome();memberSheet(m.id)},
+  addMember(){newMemberSheet()},
   delMember(d){const used=Object.values(DB.days).some(x=>x.quarters.some(q=>q.ev.some(e=>e.who===d.id)||Object.values(q.start).some(l=>l.includes(d.id))));
     if(!confirm(nameOf(d.id)+(used?' 선수는 기록이 있어 명단에서만 숨깁니다. 계속할까요?':' 선수를 명단에서 지울까요?')))return;
-    if(used){mem(d.id).hidden=true;delete day().roster[d.id]}else{DB.members=DB.members.filter(m=>m.id!==d.id);for(const k in DB.days)delete DB.days[k].roster[d.id];delete PH[d.id];localStorage.removeItem(PK+d.id)}save();hide();renderHome()},
-  photo(d){photoFor=d.id;$('#file').value='';$('#file').click()},
+    if(used){mem(d.id).hidden=true;delete day().roster[d.id]}else{DB.members=DB.members.filter(m=>m.id!==d.id);for(const k in DB.days)delete DB.days[k].roster[d.id];if(PH[d.id]&&SY.token){SY.del.push('photos/'+d.id+'.txt');sySave()}delete PH[d.id];localStorage.removeItem(PK+d.id)}save();hide();renderHome()},
+  photo(d){if(d.id==='draft')draftRead();photoFor=d.id;$('#file').value='';$('#file').click()},
   lastTeams(){const prev=Object.keys(DB.days).filter(x=>x<DB.cur&&Object.keys(DB.days[x].roster).length).sort().pop();if(!prev)return alert('이전 날짜의 팀 명단이 없습니다.');
     if(!confirm(dlabel(prev)+'의 팀을 그대로 가져올까요? (게스트는 빼고 가져옵니다)'))return;for(const id in DB.days[prev].roster){const m=mem(id);if(m&&!m.guest&&!m.hidden)day().roster[id]=DB.days[prev].roster[id]}save();renderHome()}
 };
@@ -570,7 +670,8 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.ch==='who'&&t.value){const [team,w]=t.value.split('|'),e=Q().ev.find(x=>x.id===+t.dataset.id);e.who=w;e.team=team;Q().ev.filter(x=>x.ref===e.id).forEach(x=>{x.who=w;x.team=team});save();logSheet();renderGame()}});
 /* 화면 꺼짐 방지(지원하는 기기에서만) */
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&view==='game')wl=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();sync()}});
+window.addEventListener('online',()=>sync());setTimeout(()=>sync(),2500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 loadDB();view=day().curQ?'game':'home';render();wake();
