@@ -71,8 +71,12 @@ input,select{font:inherit}
 .top .score{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .top .score .chip{font-size:22px}
 .top .score small{font-size:13px;font-weight:400;color:#cbd5e1;margin-left:8px}
-.top .clock{font-variant-numeric:tabular-nums;font-size:22px;min-width:92px;background:#1f2937;color:#fff;border-color:#374151}
+.top .clock{font-variant-numeric:tabular-nums;font-size:24px;min-width:88px;background:#1f2937;color:#fff;border-color:#374151;padding:7px 8px}
 .top .clock.run{background:#14532d;border-color:#16a34a}
+.clkg{display:flex;align-items:center;gap:4px;flex:none}
+.top .clkg .adj{padding:9px 7px;min-width:38px;font-variant-numeric:tabular-nums;background:#374151;color:#fff;border-color:#4b5563}
+.top .clkg .pp{min-width:48px;background:#16a34a;color:#fff;border-color:#16a34a;font-size:17px}
+.top .clkg .pp.run{background:#dc2626;border-color:#dc2626}
 .top .end{background:#fde047;border-color:#eab308}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px;padding:8px}
 .team{display:flex;flex-direction:column;min-height:0;background:var(--card);border-radius:14px;border-top:6px solid var(--tc);padding:6px}
@@ -80,10 +84,11 @@ input,select{font:inherit}
 .team .th .sp{flex:1}
 .team .th button{padding:6px 10px;font-size:14px;font-weight:700}
 .plist{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
-.pl{flex:1;min-height:0;max-height:120px;display:flex;align-items:center;gap:10px;padding:4px 8px;border-width:3px;text-align:left;position:relative}
-.pl .ph{height:78%;max-height:76px;aspect-ratio:1;font-size:26px}
-.pl .nm{font-size:23px;font-weight:800;line-height:1.15;word-break:keep-all}
-.pl .st{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;margin-top:2px}
+.pl{flex:1 1 0;min-height:0;max-height:124px;display:flex;align-items:center;gap:10px;padding:2px 8px 2px 3px;border-width:3px;text-align:left;position:relative;overflow:hidden}
+.pl .ph{width:var(--phs,64px);height:var(--phs,64px);font-size:calc(var(--phs,64px)*.4)}
+.pl .tx{display:flex;flex-direction:column;min-width:0}
+.pl .nm{font-size:23px;font-weight:800;line-height:1.15;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .st{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .st b{color:var(--ink)}
 .pl.on{background:var(--sel);border-color:#111}
 .pl.cand{border-color:#eab308;background:#fefce8}
@@ -95,6 +100,9 @@ input,select{font:inherit}
 .bc{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;font-size:15px;font-weight:700}
 .bc .ph{width:30px;height:30px;font-size:13px}
 .bc.on{background:#bfdbfe;border-color:#1d4ed8}
+.bench .mini{display:none;padding:2px 8px;font-size:12px;font-weight:700;border-radius:999px;white-space:nowrap;align-items:center;gap:3px}
+.bench .mini .chip{font-size:10px;height:1.4em}
+.bench .mini.on{background:var(--sel);border-color:#111}
 .mid{display:flex;flex-direction:column;min-height:0;gap:7px}
 .prompt{flex:none;min-height:52px;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:#e2e5ea;font-size:17px;line-height:1.3}
 .prompt.sel{background:#dbeafe;font-weight:700}
@@ -148,8 +156,77 @@ tr.tot td{font-weight:800;background:#f8fafc}
 .lrow select{padding:6px;border-radius:8px;font-size:15px;max-width:150px}
 .lrow button{padding:7px 12px;font-size:15px}
 .lrow .made{color:var(--ok);font-weight:700}.lrow .miss{color:var(--bad)}
-@media (orientation:portrait){.rot{display:block}}
 .rot{display:none;background:#fde047;text-align:center;padding:6px;font-weight:700;flex:none}
+
+/* ── 아이패드 세로·좁은 태블릿 ── */
+@media (max-width:1100px){
+  .top{gap:6px;padding:5px 8px}.top button{padding:8px 9px;font-size:15px}
+  .top .score{font-size:28px;gap:7px}.top .score small{display:none}
+  .top .clkg .adj{min-width:34px;padding:8px 5px}
+}
+/* ── 아이폰(가로): 화면 높이가 낮다 → 위 막대를 얇게, 선수 사진은 버튼 높이만큼 크게, 최근 기록은 숨김 ── */
+@media (max-height:520px){
+  body{font-size:14px}
+  .top{gap:4px;padding:3px 6px}
+  .top button{padding:5px 7px;font-size:13px;border-radius:9px}
+  .top .ttl,.top .wide{display:none}
+  .top .score{font-size:22px;gap:5px}.top .score .chip{font-size:15px}
+  .top .clock{font-size:17px;min-width:58px;padding:4px 5px}
+  .top .clkg{gap:2px}.top .clkg .adj{min-width:28px;padding:5px 3px;font-size:12px}.top .clkg .pp{min-width:34px;font-size:13px}
+  .main{gap:5px;padding:4px 5px}
+  .team{padding:3px 4px;border-top-width:4px;border-radius:10px}
+  .team .th,.team>.unk{display:none}   /* 팀 이름 줄과 '못 봤을 때'는 아래 작은 버튼으로 → 선수 사진을 더 크게 */
+  .bench .mini{display:inline-flex}
+  .plist{gap:3px}
+  .pl{gap:7px;padding:1px 4px 1px 2px;border-width:2px;border-radius:10px}
+  .pl .nm{font-size:17px}.pl .st{font-size:11px;margin-top:0}
+  .bench{margin-top:3px;padding-top:3px;max-height:40px;flex-wrap:nowrap;overflow-x:auto;border-top:none}.bench i{display:none}
+  .bc{font-size:12px;padding:2px 7px 2px 2px;white-space:nowrap}.bc .ph{width:22px;height:22px;font-size:10px}
+  .mid{gap:4px}
+  .prompt{min-height:30px;padding:2px 8px;font-size:12px;border-radius:9px}.prompt button{padding:3px 8px;font-size:12px}
+  .acts{gap:4px}.a{font-size:15px;border-width:2px;border-radius:10px}.a small{font-size:10px}
+  .recent{display:none}
+  #flash{bottom:12px;font-size:16px;padding:7px 14px}
+}
+/* ── 세로 화면(아이패드·아이폰 세로): 위 막대 2줄, 두 팀을 나란히 위에, 행동 버튼은 아래 ── */
+@media (orientation:portrait) and (max-width:1100px){
+  .top{flex-wrap:wrap}
+  .top .ttl{display:none}
+  .top .score{order:-1;flex:1 1 100%}
+  .main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+  .sideL{grid-column:1;grid-row:1}.sideR{grid-column:2;grid-row:1}.mid{grid-column:1/3;grid-row:2}
+  .recent{display:none}
+}
+/* ── 아이폰(세로): 글자·버튼 작게 ── */
+@media (max-width:640px) and (orientation:portrait){
+  .rot{display:block;font-size:13px;padding:3px}
+  .top{gap:5px;padding:5px 6px}
+  .top button{padding:6px 8px;font-size:13px}
+  .top .wide{display:none}
+  .top .score{font-size:26px}
+  .top .clock{font-size:18px;min-width:62px}
+  .top .clkg .adj{min-width:30px;padding:6px 3px;font-size:12px}
+  .main{gap:5px;padding:5px}
+  .mid{gap:4px}
+  .team{padding:4px;border-top-width:4px}
+  .team .th,.team>.unk{display:none}
+  .bench .mini{display:inline-flex}
+  .plist{gap:3px}
+  .pl{gap:6px;padding:1px 4px 1px 2px;border-width:2px}
+  .pl .nm{font-size:15px}.pl .st{display:none}
+  .bench{max-height:36px;flex-wrap:nowrap;overflow-x:auto;margin-top:3px;padding-top:3px;border-top:none}.bench i{display:none}
+  .bc{font-size:12px;white-space:nowrap}.bc .ph{width:22px;height:22px}
+  .prompt{min-height:30px;font-size:12px;padding:3px 8px}.prompt button{padding:3px 8px;font-size:12px}
+  .acts{gap:4px}.a{font-size:15px;border-width:2px}.a small{font-size:10px}
+  .recent{display:none}
+  .home .teams3{grid-template-columns:1fr}
+  .hbar h1{font-size:17px}
+}
+/* 휴대폰 첫 화면 */
+@media (max-width:900px){.teams3{grid-template-columns:1fr 1fr 1fr;gap:6px}.tcol{padding:6px}.mrow .ph{width:36px;height:36px}.mrow b{font-size:15px}}
+@media (max-width:640px){.teams3{grid-template-columns:1fr}.pool{grid-template-columns:1fr}
+  .qrow{flex-wrap:wrap;gap:6px 8px;font-size:15px}.qrow>*{white-space:nowrap}.qrow .sc{font-size:18px}.qrow button{padding:7px 12px}
+  .sec h2 .big{width:100%;margin-top:4px}.hbar{gap:7px;padding:8px 10px}.hbar button{padding:7px 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -260,12 +337,13 @@ function renderHome(){
 function playerLine(q,w,rows){const r=rows.find(x=>x.who===w)||{pts:0,pf:0,fgm:0,fga:0};return `<b>${r.pts}점</b> · 야투 ${r.fgm}/${r.fga} · 파울 ${r.pf}`}
 function teamCol(q,t,on,rows){
   const d=day(),bench=DB.members.filter(m=>d.roster[m.id]===t&&!on[t].includes(m.id));
-  return `<div class="team t${t}"><div class="th"><span class="chip">${t}</span>${t}팀<span class="sp"></span><button data-act="lineup" data-t="${t}">명단·팀 옮기기</button></div>
+  return `<div class="team t${t} side${t===q.teams[0]?'L':'R'}"><div class="th"><span class="chip">${t}</span>${t}팀<span class="sp"></span><button data-act="lineup" data-t="${t}">명단·팀 옮기기</button></div>
    <div class="plist">${on[t].map(w=>{const cand=armed&&!sel.who&&!sel.act&&armedOk(w,t);
-     return `<button class="pl ${sel.who===w?'on':''} ${cand?'cand':''} ${subIn&&subIn.t===t?'out':''}" data-act="p" data-w="${w}">${ph(w)}<span><span class="nm">${esc(nameOf(w))}</span><div class="st">${playerLine(q,w,rows)}</div></span></button>`}).join('')
+     return `<button class="pl ${sel.who===w?'on':''} ${cand?'cand':''} ${subIn&&subIn.t===t?'out':''}" data-act="p" data-w="${w}">${ph(w)}<span class="tx"><span class="nm">${esc(nameOf(w))}</span><span class="st">${playerLine(q,w,rows)}</span></span></button>`}).join('')
      ||'<div class="note" style="padding:10px">코트 위 선수가 없습니다.<br>아래 벤치에서 누르거나 [명단·팀 옮기기]</div>'}</div>
    <button class="unk ${sel.who==='?'+t?'on':''}" data-act="p" data-w="?${t}">${t}팀 · 누군지 못 봤을 때</button>
-   <div class="bench"><i>${subIn&&subIn.t===t?'↑ 나갈 선수를 위에서 누르세요':'벤치 (누르면 교체)'}</i>${bench.map(m=>`<button class="bc ${subIn&&subIn.w===m.id?'on':''}" data-act="bench" data-w="${m.id}" data-t="${t}">${ph(m.id)}${esc(m.name)}</button>`).join('')||'<span class="note">없음</span>'}</div></div>`}
+   <div class="bench"><i>${subIn&&subIn.t===t?'↑ 나갈 선수를 위에서 누르세요':'벤치 (누르면 교체)'}</i>
+     <button class="mini unk2 ${sel.who==='?'+t?'on':''}" data-act="p" data-w="?${t}" title="누군지 못 봤을 때"><span class="chip">${t}</span>?</button><button class="mini" data-act="lineup" data-t="${t}">명단</button>${bench.map(m=>`<button class="bc ${subIn&&subIn.w===m.id?'on':''}" data-act="bench" data-w="${m.id}" data-t="${t}">${ph(m.id)}${esc(m.name)}</button>`).join('')||'<span class="note">없음</span>'}</div></div>`}
 const ACTS=[{id:'2m',l:'2점',s:'성공',k:'shot',pts:2,made:1,c:'made'},{id:'3m',l:'3점',s:'성공',k:'shot',pts:3,made:1,c:'made'},{id:'fm',l:'자유투',s:'성공',k:'ft',made:1,c:'made'},
   {id:'2x',l:'2점',s:'실패',k:'shot',pts:2,made:0,c:'miss'},{id:'3x',l:'3점',s:'실패',k:'shot',pts:3,made:0,c:'miss'},{id:'fx',l:'자유투',s:'실패',k:'ft',pts:1,made:0,c:'miss'},
   {id:'reb',l:'리바운드',k:'reb'},{id:'ast',l:'어시스트',k:'ast'},{id:'and1',l:'앤드원',s:'+1점',k:'and1',c:'made',solo:1},
@@ -281,23 +359,33 @@ function renderGame(){
   const d=day(),on=court(q),[L,R]=q.teams,s=qScore(q),g=gameOf(q),rows=tally([q]);
   const tot={};g.teams.forEach(t=>tot[t]=g.qs.reduce((x,qq)=>x+(qFinal(qq)[t]||0),0));
   const [pc,pt]=promptHTML(),stat=q.ev.filter(e=>!['in','out','move'].includes(e.k));
-  app.innerHTML=`<div class="rot">태블릿을 가로로 돌리면 더 편합니다</div>
+  app.innerHTML=`<div class="rot">가로로 돌리면 더 편합니다</div>
    <div class="top"><button data-act="home">≡ 처음</button>
      <div class="ttl"><b>${dlabel(d.date)}</b><span>${g.no}경기 · ${q.gq}쿼터</span></div>
      <div class="score"><span class="chip t${L}">${L}</span>${s[L]}<span>:</span>${s[R]}<span class="chip t${R}">${R}</span><small>경기 합계 ${tot[L]} : ${tot[R]}</small></div>
-     <button class="clock ${q.clk&&q.clk.run?'run':''}" id="clk" data-act="clock">${mmss(clockLeft(q))}</button><button data-act="clockReset" title="시계 처음으로">↺</button>
-     <button data-act="log">기록 ${stat.length}</button><button data-act="box">박스스코어</button><button class="end" data-act="endQ">쿼터 끝</button></div>
+     <div class="clkg"><button class="adj" data-act="clockAdj" data-s="-5">−5</button><button class="adj" data-act="clockAdj" data-s="-1">−1</button>
+       <button class="clock ${q.clk&&q.clk.run?'run':''}" id="clk" data-act="clock">${mmss(clockLeft(q))}</button>
+       <button class="adj" data-act="clockAdj" data-s="1">+1</button><button class="adj" data-act="clockAdj" data-s="5">+5</button>
+       <button class="pp ${q.clk&&q.clk.run?'run':''}" data-act="clock" title="시계 재생/멈춤">${q.clk&&q.clk.run?'❚❚':'▶'}</button><button class="adj" data-act="clockReset" title="시계 처음으로">↺</button></div>
+     <button data-act="log">기록 ${stat.length}</button><button class="wide" data-act="box">박스스코어</button><button class="end" data-act="endQ">쿼터 끝</button></div>
    <div class="main">${teamCol(q,L,on,rows)}
      <div class="mid"><div class="prompt ${pc}">${pt}</div>
        <div class="acts">${ACTS.map(a=>`<button class="a ${a.c||''} ${sel.act===a.id||(armed&&armed.act===a.id&&!sel.who&&!sel.act)?'on':''}" data-act="a" data-a="${a.id}">${a.l}${a.s?`<small>${a.s}</small>`:''}</button>`).join('')}
          <button class="a" style="grid-column:span 2;background:#1f2937;color:#fff;border-color:#1f2937" data-act="undo">↶ 방금 것 취소</button></div>
        <div class="recent" data-act="log">${stat.slice(-3).reverse().map(e=>`<div><span class="t">${e.c!=null?mmss(e.c):''}</span><span class="chip t${e.team}">${e.team}</span><b>${esc(nameOf(e.who))}</b><span class="${evPts(e)?'made':e.made===0?'miss':''}">${evText(e)}</span></div>`).join('')||'<div class="note">아직 기록이 없습니다</div>'}</div>
      </div>${teamCol(q,R,on,rows)}</div>`;
+  fitPhotos();
 }
+/* 선수 버튼의 얼굴 사진을 버튼 높이에 맞춰 최대한 크게(아이패드·아이폰 모두). 화면을 돌리면 다시 맞춘다 */
+function fitPhotos(){const b=document.querySelector('.pl');if(!b)return;
+  const h=b.clientHeight-6,w=b.clientWidth*0.42;document.documentElement.style.setProperty('--phs',Math.round(Math.max(30,Math.min(110,h,w)))+'px')}
+let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='game')renderGame()},150)});
 function render(){view==='game'&&Q()?renderGame():renderHome()}
 
 /* ── 시계(쿼터 시간은 흐르는 시계: 누르면 시작/멈춤) ── */
-function clockLeft(q){const c=q.clk||{left:day().qmin*60,run:false};return c.run?c.left-(Date.now()-c.at)/1000:c.left}
+const qMin=q=>q.min||day().qmin||8;   // 쿼터 시간(분). 쿼터마다 정할 수 있다(7분 경기 등)
+function clockLeft(q){const c=q.clk||{left:qMin(q)*60,run:false};return Math.max(0,c.run?c.left-(Date.now()-c.at)/1000:c.left)}
+function clockSet(q,left,run){q.clk={left:Math.max(0,Math.min(5999,left)),run:!!run&&left>0,at:Date.now()};save()}
 setInterval(()=>{const q=view==='game'&&Q(),el=$('#clk');if(q&&el)el.textContent=mmss(clockLeft(q))},500);
 
 /* ── 기록 넣기 ── */
@@ -364,6 +452,8 @@ function drawNewQ(){const d=day(),pairs=[['A','B'],['B','C'],['A','C']],p=pairs[
   show(`<h2>새 쿼터 시작<span class="sp"></span><button data-act="close">취소</button></h2>
    <div class="row"><label>대진</label>${pairs.map((x,i)=>`<button class="seg ${i===newQSheet.pair?'on':''}" data-act="nqPair" data-i="${i}">${x[0]} : ${x[1]}</button>`).join('')}
      <b style="margin-left:14px;font-size:20px">${gq}쿼터</b></div>
+   <div class="row"><label>쿼터 시간</label>${[7,8,10].map(v=>`<button class="seg ${(newQSheet.min||d.qmin||8)===v?'on':''}" data-act="nqMinSet" data-v="${v}">${v}분</button>`).join('')}
+     <button class="seg" data-act="nqMin" data-v="-1">−1분</button><b style="font-size:20px;min-width:52px;text-align:center">${newQSheet.min||d.qmin||8}분</b><button class="seg" data-act="nqMin" data-v="1">+1분</button></div>
    ${p.map(t=>{const team=DB.members.filter(m=>d.roster[m.id]===t),n=newQSheet.lu[t].length;return `<div class="row" style="align-items:flex-start"><label><span class="chip t${t}">${t}</span> 코트<br><small style="color:${n===5?'#15803d':'#b91c1c'}">${n}명</small></label>
      <div class="pick" style="flex:1">${team.map(m=>`<button class="pk ${newQSheet.lu[t].includes(m.id)?'on':''}" data-act="nqP" data-t="${t}" data-id="${m.id}">${ph(m.id)}${esc(m.name)}</button>`).join('')||'<span class="note">이 팀에 선수가 없습니다. 첫 화면에서 팀을 정해 주세요.</span>'}</div></div>`}).join('')}
    <div class="row"><span class="note" style="flex:1">코트에서 뛸 5명을 눌러 고르세요. 경기 중에도 벤치 선수를 눌러 쉽게 교체할 수 있습니다.</span><button class="big" data-act="nqGo" data-gq="${gq}">▶ 기록 시작</button></div>`)}
@@ -403,14 +493,14 @@ function boxSheet(){const b=boxData();if(!b)return show(`<h2>박스스코어<spa
      <button style="background:#fee500;border-color:#e0c800" data-act="boxImg">카톡용 이미지</button><button data-act="close">닫기</button></h2>
    <div class="row" style="margin-top:0"><button class="seg ${!boxQ?'on':''}" data-act="boxQ" data-q="0" style="padding:6px 12px;font-size:15px">경기 전체</button>${b.g.qs.map(q=>`<button class="seg ${boxQ===q.gq?'on':''}" data-act="boxQ" data-q="${q.gq}" style="padding:6px 12px;font-size:15px">${q.gq}쿼터</button>`).join('')}
      <span class="note">${dlabel(day().date)}${b.undone.length?' · 진행 중인 쿼터: '+b.undone.join('·'):''}</span></div>
-   ${b.teams.map(T=>{const s=k=>T.rows.reduce((x,r)=>x+r[k],0);return `<table><tr><th class="n"><span class="chip t${T.t}">${T.t}</span> ${T.t}팀</th><th>득점</th><th>+/-</th><th>야투</th><th>3점</th><th>자유투</th><th>리바운드 (공/수)</th><th>어시</th><th>스틸</th><th>블록</th><th>턴오버</th><th>파울</th></tr>
+   ${b.teams.map(T=>{const s=k=>T.rows.reduce((x,r)=>x+r[k],0);return `<table><tr><th class="n"><span class="chip t${T.t}">${T.t}</span> ${T.t}팀</th><th>득점</th><th>+/-</th><th>야투</th><th>3점</th><th>자유투</th><th>리바운드 (공/수)</th><th>어시스트</th><th>스틸</th><th>블록</th><th>턴오버</th><th>파울</th></tr>
      ${T.rows.map(r=>`<tr><td class="n">${isUnk(r.who)?'<span class="ph" style="width:34px;height:34px">?</span>':ph(r.who)}${esc(nameOf(r.who))}</td><td><b>${r.pts}</b></td>${isUnk(r.who)?'<td>-</td>':pm(r.pm)}<td>${ratio(r.fgm,r.fga)}</td><td>${ratio(r.tpm,r.tpa)}</td><td>${ratio(r.ftm,r.fta)}</td>
        <td><b>${r.oreb+r.dreb}</b> <span style="color:var(--sub)">(${r.oreb}/${r.dreb})</span></td><td>${r.ast}</td><td>${r.stl}</td><td>${r.blk}</td><td>${r.to}</td><td>${r.pf}</td></tr>`).join('')}
      <tr class="tot"><td class="n">팀 합계</td><td>${T.final}</td>${pm(T.margin)}<td>${ratio(s('fgm'),s('fga'))}</td><td>${ratio(s('tpm'),s('tpa'))}</td><td>${ratio(s('ftm'),s('fta'))}</td><td>${s('oreb')+s('dreb')} (${s('oreb')}/${s('dreb')})</td><td>${s('ast')}</td><td>${s('stl')}</td><td>${s('blk')}</td><td>${s('to')}</td><td>${s('pf')}</td></tr></table>
      ${T.final!==T.sum?`<div class="note" style="color:#a16207;font-weight:700">${T.t}팀 ${T.final}점 = 선수 합계 ${T.sum} ${T.final>T.sum?'+':'−'} 기록 정정 ${Math.abs(T.final-T.sum)} (전광판 기준)</div>`:''}`}).join('')}`)}
 function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 async function boxImage(){const b=boxData();if(!b)return;const S=1.5,W=1600,ROW=92,HEAD=60,PHS=74,d=day();
-  const COLS=[['pts','득점',515],['pm','+/-',610],['fg','야투',715],['tp','3점',822],['ft','자유투',930],['reb','리바운드',1060],['ast','어시',1180],['stl','스틸',1262],['blk','블록',1344],['to','턴오버',1432],['pf','파울',1520]];
+  const COLS=[['pts','득점',500],['pm','+/-',590],['fg','야투',690],['tp','3점',790],['ft','자유투',895],['reb','리바운드',1015],['ast','어시스트',1135],['stl','스틸',1240],['blk','블록',1328],['to','턴오버',1422],['pf','파울',1518]];
   const TC={A:'#2563eb',B:'#ea580c',C:'#16a34a'},INK='#16181d',SUB='#6b7280',LINE='#e2e5ea';
   const imgs={};for(const T of b.teams)for(const r of T.rows)if(PH[r.who])imgs[r.who]=await loadImg(PH[r.who]);
   const nq=b.g.qs.length,H=345+b.teams.reduce((x,T)=>x+HEAD+ROW*T.rows.length+78+44,0)+140+(b.undone.length?44:0);
@@ -482,7 +572,7 @@ function seasonSheet(){const s=seasonData(),all=Object.keys(DB.days).sort();
      ${[['pg','경기당 평균'],['pq','쿼터당 평균'],['sum','합계']].map(([k,l])=>`<button class="seg ${seaMode===k?'on':''}" data-act="seaMode" data-k="${k}" style="padding:7px 13px;font-size:15px">${l}</button>`).join('')}
      <button class="seg ${seaGuest?'on':''}" data-act="seaGuest" style="padding:7px 13px;font-size:15px">게스트 ${seaGuest?'포함':'제외'}</button>
      <span class="note">경기 ${s.results.length}개 · 제목을 누르면 그 순서로 정렬</span></div>
-   <div style="overflow-x:auto"><table><tr><th class="n">선수</th>${th('g','경기')}${th('w','승-패')}${th('pts','득점')}${th('pm','득점 마진 +/-')}${th('fg','야투')}${th('tp','3점')}${th('ft','자유투')}${th('reb','리바운드')}${th('ast','어시')}${th('stl','스틸')}${th('blk','블록')}${th('to','턴오버')}${th('pf','파울')}</tr>
+   <div style="overflow-x:auto"><table><tr><th class="n">선수</th>${th('g','경기')}${th('w','승-패')}${th('pts','득점')}${th('pm','득점 마진 +/-')}${th('fg','야투')}${th('tp','3점')}${th('ft','자유투')}${th('reb','리바운드')}${th('ast','어시스트')}${th('stl','스틸')}${th('blk','블록')}${th('to','턴오버')}${th('pf','파울')}</tr>
    ${rows.map(r=>`<tr><td class="n">${ph(r.who)}${esc(nameOf(r.who))}</td><td>${r.g}<small style="color:var(--sub)"> (${r.days.size}일)</small></td><td>${r.w}-${r.l}${r.d?'-'+r.d:''}</td><td><b>${f(r.pts,r)}</b></td>${pm(r.pm,r)}
      <td>${pct(r.fgm,r.fga)} <small style="color:var(--sub)">${r.fgm}/${r.fga}</small></td><td>${pct(r.tpm,r.tpa)} <small style="color:var(--sub)">${r.tpm}/${r.tpa}</small></td><td>${pct(r.ftm,r.fta)} <small style="color:var(--sub)">${r.ftm}/${r.fta}</small></td>
      <td>${f(r.oreb+r.dreb,r)}</td><td>${f(r.ast,r)}</td><td>${f(r.stl,r)}</td><td>${f(r.blk,r)}</td><td>${f(r.to,r)}</td><td>${f(r.pf,r)}</td></tr>`).join('')||'<tr><td colspan="14" class="note" style="padding:14px">아직 기록한 경기가 없습니다.</td></tr>'}</table></div>
@@ -499,64 +589,111 @@ function seasonCsv(){const s=seasonData(),q=v=>'"'+String(v).replace(/"/g,'""')+
 /* ── 온라인 저장(2026-12-02 원장님: 경기장엔 인터넷이 없지만 그 뒤엔 와이파이를 쓴다 → 인터넷이 될 때 자동으로 올려 두기)
    저장 곳: 원장님 GitHub의 '비공개' 저장소(파일로 저장: members.json, days/<날짜>.json, photos/<회원>.txt). 연결 열쇠(토큰)는 이 기기에만 두고 백업 파일에도 넣지 않는다.
    규칙: 온라인 쪽만 바뀐 파일은 받아 오고, 이 기기에서 바뀐 파일은 올린다. 둘 다 바뀌었으면 이 기기 것을 올린다(같은 날을 두 기기에서 처음 만든 경우엔 기록이 더 많은 쪽). ── */
-const SYK='clutch_sync_v1';
-let SY=null,syBusy=false,syTimer=null,syPending=false;
+/* 2026-12-02 고침: 아이폰에서 회원 명단이 빈 목록으로 온라인을 덮어써 다른 기기에서 이름이 '?'로 나옴(사진·기록은 남아 있었음).
+   → ① 파일은 '덮어쓰기'가 아니라 '합치기': 회원은 번호(id)별로 합치고 절대 지우지 않는다(지운 회원은 숨김 표시만),
+       경기 날짜 파일은 팀 명단·쿼터·기록 하나하나를 '마지막으로 맞춘 내용(base)'과 비교해 바뀐 쪽을 살린다(두 기기에서 같은 날 기록해도 합쳐진다)
+     ② 온라인 파일은 GitHub 표준 응답(base64)으로 받아 직접 푼다(이전의 raw 받기가 일부 기기에서 엉뚱한 내용을 줄 수 있었음)
+     ③ 망가진 사진(이미지가 아닌 글자)은 버리고 다시 받는다 */
+const SYK='clutch_sync_v1',SYBK='clutch_sync_base_v1';
+let SY=null,SYB={},syBusy=false,syTimer=null,syPending=false;
 try{SY=JSON.parse(localStorage.getItem(SYK))}catch(e){}
-if(!SY)SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};
-const sySave=()=>localStorage.setItem(SYK,JSON.stringify(SY));
+try{SYB=JSON.parse(localStorage.getItem(SYBK))||{}}catch(e){SYB={}}
+const syEmpty=()=>({repo:'',token:'',sha:{},h:{},del:[],last:0,err:''});
+if(!SY)SY=syEmpty();
+const sySave=()=>{localStorage.setItem(SYK,JSON.stringify(SY));try{localStorage.setItem(SYBK,JSON.stringify(SYB))}catch(e){}};
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length};
 const b64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
-async function gh(method,path,body,raw){
-  const r=await fetch(`https://api.github.com/repos/${SY.repo}${path==null?'':'/contents/'+path}`,{method,cache:'no-store',body:body?JSON.stringify(body):undefined,
-    headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function ghApi(method,url,body){
+  const r=await fetch(`https://api.github.com/repos/${SY.repo}${url}`,{method,cache:'no-store',body:body?JSON.stringify(body):undefined,
+    headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
   if(r.status===404)return null;
-  if(!r.ok){const e=new Error(r.status===401?'연결 열쇠(토큰)가 틀리거나 기한이 지났습니다':r.status===403?'권한이 없습니다(토큰 권한을 확인하세요)':'온라인 저장 오류 '+r.status);e.status=r.status;throw e}
-  return raw?r.text():r.json()}
+  if(!r.ok){const e=new Error(r.status===401?'연결 열쇠(토큰)가 틀리거나 기한이 지났습니다':r.status===403?'권한이 없습니다(토큰 권한을 확인하세요)':r.status===409?'다른 기기와 동시에 저장했습니다. 잠시 뒤 다시 저장됩니다':'온라인 저장 오류 '+r.status);e.status=r.status;throw e}
+  return r.json()}
+const gh=(method,path,body)=>ghApi(method,path==null?'':'/contents/'+path,body);
+async function ghText(path){const j=await gh('GET',path);if(!j||Array.isArray(j))return null;
+  if(j.content&&j.encoding==='base64')return unb64(j.content);
+  const b=await ghApi('GET','/git/blobs/'+j.sha);return b?unb64(b.content):null}   // 1MB 넘는 파일
+const J=x=>JSON.stringify(x);
 const dayUsed=d=>d.quarters.length||Object.keys(d.roster).length;
-function localFiles(){const f={'members.json':JSON.stringify({members:DB.members})};
-  for(const d in DB.days)if(dayUsed(DB.days[d]))f['days/'+d+'.json']=JSON.stringify(DB.days[d]);
-  for(const id in PH)f['photos/'+id+'.txt']=PH[id];return f}
-function applyRemote(p,t){
-  if(p==='members.json')DB.members=JSON.parse(t).members||[];
-  else if(p.startsWith('days/')){const d=JSON.parse(t);DB.days[d.date]=d}
-  else if(p.startsWith('photos/')){const id=p.slice(7,-4);PH[id]=t;try{localStorage.setItem(PK+id,t)}catch(e){}}}
-const evCount=d=>d.quarters.reduce((x,q)=>x+q.ev.length,0);
+const dayFile=d=>{const o=Object.assign({},d);delete o.curQ;return J(o)};   // 지금 보고 있는 쿼터(curQ)는 기기마다 다르므로 올리지 않는다
+const memFile=()=>J({members:DB.members});
+const okPhoto=s=>typeof s==='string'&&/^data:image\//.test(s);
+function localFiles(){const f={'members.json':memFile()};
+  for(const d in DB.days)if(dayUsed(DB.days[d]))f['days/'+d+'.json']=dayFile(DB.days[d]);
+  for(const id in PH)if(okPhoto(PH[id]))f['photos/'+id+'.txt']=PH[id];return f}
+/* 합치기 */
+function m3(b,l,r,both){b=b||{};l=l||{};r=r||{};const o={};
+  for(const k of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){const B=b[k],L=l[k],R=r[k];let v;
+    if(J(L)===J(R))v=L;else if(J(L)===J(B))v=R;else if(J(R)===J(B))v=L;
+    else if(L===undefined)v=R;else if(R===undefined)v=L;else v=both?both(B,L,R):L;
+    if(v!==undefined)o[k]=v}return o}
+const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
+function ordered(m,...lists){const out=[],seen=new Set();for(const l of lists)for(const x of l||[])if(m[x.id]&&!seen.has(x.id)){seen.add(x.id);out.push(m[x.id])}return out}
+function mergeMembers(b,l,r){const B=byId(b),L=byId(l),R=byId(r),o={};   // 한쪽에만 있는 회원도 모두 남긴다(빈 목록이 명단을 지우지 못하게)
+  for(const k of new Set([...Object.keys(L),...Object.keys(R)])){const x=L[k],y=R[k],z=B[k];o[k]=x===undefined?y:y===undefined?x:J(x)===J(y)?x:J(x)===J(z)?y:x}
+  return ordered(o,l,r)}
+function mergeQ(b,l,r){b=b||{};const o=Object.assign({},l);
+  for(const f of ['teams','gq','start','done','official','clk','min'])if(J(l[f])===J(b[f]))o[f]=r[f];
+  o.ev=Object.values(m3(byId(b.ev),byId(l.ev),byId(r.ev))).sort((x,y)=>x.t-y.t||x.id-y.id);return o}
+function mergeDay(b,l,r){b=b||{roster:{},quarters:[]};const o=Object.assign({},r,l);
+  o.roster=m3(b.roster,l.roster,r.roster);
+  o.quarters=ordered(m3(byId(b.quarters),byId(l.quarters),byId(r.quarters),mergeQ),l.quarters,r.quarters);
+  if(J(l.qmin)===J(b.qmin))o.qmin=r.qmin;if(o.curQ&&!o.quarters.some(q=>q.id===o.curQ))o.curQ=null;return o}
+function fixPhotos(){for(const id of Object.keys(PH))if(!okPhoto(PH[id])){delete PH[id];localStorage.removeItem(PK+id);const p='photos/'+id+'.txt';delete SY.sha[p];delete SY.h[p]}}
 async function sync(manual){
   if(!SY.token||!SY.repo||syBusy)return;
   if(!navigator.onLine){if(manual)flash('인터넷에 연결되어 있지 않습니다');return}
   syBusy=true;cloudUI();let changed=false;
   try{
+    fixPhotos();
     const remote={},m=await gh('GET','members.json');if(m)remote['members.json']=m.sha;
     for(const dir of ['days','photos']){const l=await gh('GET',dir);if(Array.isArray(l))l.forEach(x=>remote[x.path]=x.sha)}
-    for(const p of SY.del.slice()){if(remote[p]){await gh('DELETE',p,{message:'delete '+p,sha:remote[p]});delete remote[p]}SY.del=SY.del.filter(x=>x!==p);delete SY.sha[p];delete SY.h[p]}
-    let local=localFiles();
-    for(const p in remote){if(remote[p]===SY.sha[p])continue;                       // 온라인 쪽이 바뀌었거나 새로 생긴 파일
-      const mine=local[p];let take=mine==null||hash(mine)===SY.h[p],t=null;       // 이 기기에 없거나, 이 기기에서는 안 바뀐 파일 → 받는다
-      if(!take&&SY.h[p]===undefined){                                              // 한 번도 맞춘 적 없는데 양쪽에 다 있음
-        if(p.startsWith('days/')){t=await gh('GET',p,null,true);take=t!=null&&evCount(JSON.parse(t))>evCount(DB.days[p.slice(5,-5)])}
-        else take=SY.first==='pull'||(p==='members.json'&&!DB.members.length)}
-      if(take){if(t==null)t=await gh('GET',p,null,true);if(t!=null){applyRemote(p,t);SY.sha[p]=remote[p];SY.h[p]=hash(t);changed=true}}}
-    if(changed){if(!DB.days[DB.cur])openDay(today());localStorage.setItem(LS,JSON.stringify(DB));local=localFiles()}
-    for(const p in local){const h=hash(local[p]);if(h===SY.h[p]&&remote[p])continue;   // 이 기기에서 바뀐 파일 → 올린다
-      const r=await gh('PUT',p,{message:'update '+p,content:b64(local[p]),sha:remote[p]});SY.sha[p]=r.content.sha;SY.h[p]=h}
-    SY.last=Date.now();SY.err='';SY.first='';syPending=false;
-  }catch(e){SY.err=e.message||'동기화 실패'}
+    for(const p of SY.del.slice()){if(remote[p]){await gh('DELETE',p,{message:'delete '+p,sha:remote[p]});delete remote[p]}SY.del=SY.del.filter(x=>x!==p);delete SY.sha[p];delete SY.h[p];delete SYB[p]}
+    const local=localFiles();
+    for(const p of new Set([...Object.keys(remote),...Object.keys(local)])){
+      const photo=p.startsWith('photos/'),lt=local[p],rs=remote[p];
+      const rCh=!!rs&&rs!==SY.sha[p],lCh=lt!=null&&hash(lt)!==SY.h[p];
+      if(!rs&&SY.sha[p]){                                     // 다른 기기에서 지운 파일
+        if(!lCh){if(photo){const id=p.slice(7,-4);delete PH[id];localStorage.removeItem(PK+id)}else if(p.startsWith('days/')&&p.slice(5,-5)!==DB.cur){delete DB.days[p.slice(5,-5)];changed=true}
+          delete SY.sha[p];delete SY.h[p];delete SYB[p];continue}}
+      if(!rCh&&!lCh&&rs)continue;
+      let out=lt;
+      if(rCh){const rt=await ghText(p);if(rt==null)continue;
+        if(photo){if(!okPhoto(rt))continue;if(lt==null||!lCh){const id=p.slice(7,-4);PH[id]=rt;try{localStorage.setItem(PK+id,rt)}catch(e){}out=rt;changed=true}}
+        else{let R;try{R=JSON.parse(rt)}catch(e){throw new Error(p+' 파일을 읽지 못했습니다')}
+          let B=null;try{B=SYB[p]?JSON.parse(SYB[p]):null}catch(e){}
+          if(p==='members.json'){const mm=mergeMembers(B&&B.members,DB.members,R.members||[]);if(J(mm)!==J(DB.members)){DB.members=mm;changed=true}out=memFile()}
+          else{const dt=p.slice(5,-5),L=DB.days[dt],md=L?mergeDay(B,L,R):Object.assign(R,{curQ:null});
+            if(!L||J(md)!==J(L)){DB.days[dt]=md;changed=true}out=dayFile(DB.days[dt])}}
+        if(out===rt){SY.sha[p]=rs;SY.h[p]=hash(rt);if(!photo)SYB[p]=rt;continue}}
+      if(out==null)continue;
+      const r=await gh('PUT',p,{message:'update '+p,content:b64(out),sha:rs});SY.sha[p]=r.content.sha;SY.h[p]=hash(out);if(!photo)SYB[p]=out}
+    if(changed){if(!DB.days[DB.cur])openDay(today());localStorage.setItem(LS,JSON.stringify(DB))}
+    SY.last=Date.now();SY.err='';syPending=false;
+  }catch(e){SY.err=e.message||'동기화 실패';if(e.status===409){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,5000)}}
   syBusy=false;sySave();
   if(changed&&modal.style.display!=='flex')render();
   cloudUI();if(manual)flash(SY.err||'온라인 저장 완료')}
+/* 처음 연결할 때: 이 기기에서 따로 넣은 회원 중 온라인에 같은 이름이 있으면 같은 사람으로 맞춘다(번호를 온라인 것으로 바꿈) */
+function remapIds(map){if(!Object.keys(map).length)return;const f=w=>map[w]||w;
+  DB.members=DB.members.filter(m=>!map[m.id]);
+  for(const dt in DB.days){const d=DB.days[dt],ro={};for(const k in d.roster)ro[f(k)]=d.roster[k];d.roster=ro;
+    for(const q of d.quarters){for(const t in q.start)q.start[t]=q.start[t].map(f);for(const e of q.ev)e.who=f(e.who)}}
+  for(const k in map)if(PH[k]){if(!PH[map[k]]){PH[map[k]]=PH[k];try{localStorage.setItem(PK+map[k],PH[k])}catch(e){}}delete PH[k];localStorage.removeItem(PK+k)}
+  localStorage.setItem(LS,JSON.stringify(DB))}
 function cloudLabel(){if(!SY.token)return '백업·온라인 저장';if(syBusy)return '☁ 저장 중…';if(SY.err)return '☁ 오류';if(syPending)return '☁ 올릴 것 있음';
   return SY.last?'☁ 저장됨 '+new Date(SY.last).toTimeString().slice(0,5):'☁ 연결됨'}
 function cloudUI(){const b=$('#cloud');if(b)b.textContent=cloudLabel();const s=$('#systat');if(s)s.textContent=syStatus()}
 function syStatus(){return syBusy?'저장하는 중입니다…':SY.err?'오류: '+SY.err:(SY.last?'마지막 저장 '+dlabel(today())+' '+new Date(SY.last).toTimeString().slice(0,5):'아직 저장한 적 없음')+(syPending?' · 아직 올리지 않은 변경이 있습니다(인터넷이 되면 자동으로 올립니다)':'')}
 async function syConnect(){const repo=$('#syRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('#syTok').value.trim();
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok)return alert('저장소 이름(예: mcmenglish/clutch-data)과 연결 열쇠를 모두 넣어 주세요.');
-  SY={repo,token:tok,sha:{},h:{},del:[],last:0,err:'',first:''};
+  SY=Object.assign(syEmpty(),{repo,token:tok});SYB={};
   try{const r=await gh('GET',null);if(!r)throw new Error('저장소를 찾을 수 없습니다(이름과 토큰 권한을 확인하세요)');
     if(!r.private&&!confirm('이 저장소는 공개 상태입니다. 회원 이름과 사진이 누구에게나 보이게 됩니다. 그래도 연결할까요?'))throw new Error('연결을 취소했습니다');
-    const has=await gh('GET','members.json'),mine=DB.members.length||Object.values(DB.days).some(dayUsed);
-    if(has&&mine)SY.first=confirm('온라인에 저장된 자료가 이미 있습니다.\n\n[확인] 온라인 자료를 이 기기로 가져오기 (이 기기에만 있는 회원·사진은 지워집니다)\n[취소] 이 기기의 자료를 온라인에 올리기')?'pull':'push';
-    if(SY.first==='pull'){DB.members=[];Object.keys(PH).forEach(k=>localStorage.removeItem(PK+k));PH={}}
-  }catch(e){alert(e.message);SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};sySave();return backupSheet()}
+    const t=await ghText('members.json');
+    if(t){const rm=(JSON.parse(t).members||[]),map={};for(const m of DB.members){const x=rm.find(y=>y.name===m.name&&y.id!==m.id);if(x&&!rm.some(y=>y.id===m.id))map[m.id]=x.id}remapIds(map)}
+  }catch(e){alert(e.message);SY=syEmpty();sySave();return backupSheet()}
   sySave();await sync(true);backupSheet();if(view==='home')renderHome()}
 
 /* ── 새 선수 넣기: 이름·사진·팀을 한 화면에서. [저장하고 다음 사람]으로 여러 명을 이어서 ── */
@@ -609,12 +746,16 @@ async function setPhoto(id,file){const img=await loadImg(URL.createObjectURL(fil
 const A={
   p:d=>pickPlayer(d.w), a:d=>pickAct(d.a), bench:d=>pickBench(d.w,d.t), undo, cancel(){sel={who:null,act:null};disarm();subIn=null;renderGame()},
   home(){view='home';renderHome()}, resume(){view='game';renderGame()}, close(){hide()},
-  clock(){const q=Q();if(!q.clk)q.clk={left:day().qmin*60,run:false};if(q.clk.run){q.clk.left=clockLeft(q);q.clk.run=false}else{q.clk.at=Date.now();q.clk.run=true}save();renderGame()},
-  clockReset(){if(!confirm('시계를 처음('+day().qmin+':00)으로 돌릴까요?'))return;Q().clk={left:day().qmin*60,run:false};save();renderGame()},
-  newQ(){if(!TEAMS.some(t=>Object.values(day().roster).includes(t)))return alert('먼저 아래에서 오늘 팀 명단을 정해 주세요.');newQSheet.pair=null;newQSheet.lu=null;newQSheet()},
+  clock(){const q=Q(),run=q.clk&&q.clk.run;clockSet(q,clockLeft(q),!run);renderGame()},
+  clockAdj(d){const q=Q();clockSet(q,clockLeft(q)+ +d.s,q.clk&&q.clk.run);const el=$('#clk');if(el)el.textContent=mmss(clockLeft(q))},
+  clockReset(){const q=Q();if(!confirm('시계를 처음('+qMin(q)+':00)으로 돌릴까요?'))return;clockSet(q,qMin(q)*60,false);renderGame()},
+  nqMin(d){const v=Math.max(1,Math.min(20,(newQSheet.min||day().qmin||8)+ +d.v));newQSheet.min=v;drawNewQ()},
+  nqMinSet(d){newQSheet.min=+d.v;drawNewQ()},
+  newQ(){if(!TEAMS.some(t=>Object.values(day().roster).includes(t)))return alert('먼저 아래에서 오늘 팀 명단을 정해 주세요.');newQSheet.pair=null;newQSheet.lu=null;newQSheet.min=null;newQSheet()},
   nqPair(d){newQSheet.pair=+d.i;newQSheet.lu=null;drawNewQ()},
   nqP(d){const l=newQSheet.lu[d.t],i=l.indexOf(d.id);i<0?l.push(d.id):l.splice(i,1);drawNewQ()},
-  nqGo(d){const p=[['A','B'],['B','C'],['A','C']][newQSheet.pair],q={id:'q'+uid(),teams:p.slice(),gq:+d.gq,start:{},ev:[],done:false,clk:null};p.forEach(t=>q.start[t]=newQSheet.lu[t].slice());
+  nqGo(d){const p=[['A','B'],['B','C'],['A','C']][newQSheet.pair],mn=newQSheet.min||day().qmin||8,q={id:'q'+uid(),teams:p.slice(),gq:+d.gq,start:{},ev:[],done:false,clk:null,min:mn};p.forEach(t=>q.start[t]=newQSheet.lu[t].slice());
+    day().qmin=mn;   // 다음 쿼터의 기본값으로도 쓴다
     day().quarters.push(q);day().curQ=q.id;save();hide();sel={who:null,act:null};subIn=null;disarm();view='game';renderGame();wake()},
   openQ(d){const q=day().quarters.find(x=>x.id===d.id);q.done=false;day().curQ=q.id;save();view='game';renderGame();wake()},
   delQ(d){const q=day().quarters.find(x=>x.id===d.id);if(!confirm(`${q.teams.join(':')} ${q.gq}쿼터 기록 ${q.ev.length}개를 지울까요? 되돌릴 수 없습니다.`))return;day().quarters=day().quarters.filter(x=>x!==q);if(day().curQ===q.id)day().curQ=null;save();renderHome()},
@@ -631,7 +772,7 @@ const A={
     if(court(q)[d.from].includes(d.id))add(q,{k:'out',who:d.id,team:d.from,g});add(q,{k:'move',who:d.id,from:d.from,to:d.to,team:d.to,g});day().roster[d.id]=d.to;save();
     flash(nameOf(d.id)+' → '+d.to+'팀');lineupSheet(d.from);renderGame()},
   syConnect(){syConnect()}, syNow(){sync(true)},
-  syOff(){if(!confirm('이 기기의 온라인 저장 연결을 끊을까요? (온라인에 올린 자료와 이 기기의 자료는 그대로 남습니다)'))return;SY={repo:'',token:'',sha:{},h:{},del:[],last:0,err:'',first:''};sySave();backupSheet();cloudUI()},
+  syOff(){if(!confirm('이 기기의 온라인 저장 연결을 끊을까요? (온라인에 올린 자료와 이 기기의 자료는 그대로 남습니다)'))return;SY=syEmpty();SYB={};sySave();backupSheet();cloudUI()},
   draftSet(d){draftRead();draft[d.k]=d.k==='guest'?!!d.v:d.v;drawDraft()},
   draftSave(d){draftRead();if(!draft.name)return alert('이름을 적어 주세요.');
     let name=draft.name;if(draft.guest&&!/\(G\)$/.test(name))name+='(G)';
@@ -650,9 +791,9 @@ const A={
   assign(d){const dy=day();if(d.t)dy.roster[d.id]=d.t;else delete dy.roster[d.id];save();if(d.stay)memberSheet(d.id);if(view==='home')renderHome()},
   guest(d){const m=mem(d.id);m.guest=!m.guest;save();memberSheet(d.id)},
   addMember(){newMemberSheet()},
-  delMember(d){const used=Object.values(DB.days).some(x=>x.quarters.some(q=>q.ev.some(e=>e.who===d.id)||Object.values(q.start).some(l=>l.includes(d.id))));
-    if(!confirm(nameOf(d.id)+(used?' 선수는 기록이 있어 명단에서만 숨깁니다. 계속할까요?':' 선수를 명단에서 지울까요?')))return;
-    if(used){mem(d.id).hidden=true;delete day().roster[d.id]}else{DB.members=DB.members.filter(m=>m.id!==d.id);for(const k in DB.days)delete DB.days[k].roster[d.id];if(PH[d.id]&&SY.token){SY.del.push('photos/'+d.id+'.txt');sySave()}delete PH[d.id];localStorage.removeItem(PK+d.id)}save();hide();renderHome()},
+  delMember(d){   // 지난 기록의 이름이 남도록, 그리고 다른 기기와 합칠 때 되살아나지 않도록 '숨김' 표시만 한다
+    if(!confirm(nameOf(d.id)+' 선수를 명단에서 뺄까요? (지난 기록에는 이름이 그대로 남습니다)'))return;
+    mem(d.id).hidden=true;delete day().roster[d.id];save();hide();renderHome()},
   photo(d){if(d.id==='draft')draftRead();photoFor=d.id;$('#file').value='';$('#file').click()},
   lastTeams(){const prev=Object.keys(DB.days).filter(x=>x<DB.cur&&Object.keys(DB.days[x].roster).length).sort().pop();if(!prev)return alert('이전 날짜의 팀 명단이 없습니다.');
     if(!confirm(dlabel(prev)+'의 팀을 그대로 가져올까요? (게스트는 빼고 가져옵니다)'))return;for(const id in DB.days[prev].roster){const m=mem(id);if(m&&!m.guest&&!m.hidden)day().roster[id]=DB.days[prev].roster[id]}save();renderHome()}
@@ -674,7 +815,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>sync());setTimeout(()=>sync(),2500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-loadDB();view=day().curQ?'game':'home';render();wake();
+loadDB();fixPhotos();view=day().curQ?'game':'home';render();wake();
 </script>
 </body>
 </html>
