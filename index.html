@@ -29,8 +29,13 @@ input,select{font:inherit}
   padding-top:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top) * 1.4, 40px))}   /* v6: 22px로는 아직 가려서 40px까지 */
 #app::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top) * 1.4, 40px));background:var(--dark);z-index:-1}
 .ver{font-size:12px;font-weight:400;color:#9ca3af}
-.ph{border-radius:50%;object-fit:cover;background:#cbd5e1;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#475569;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:relative;border-radius:50%;background:#cbd5e1;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#475569;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}   /* 원 전체를 사진으로 채움(iOS에서 사진이 작게 보이던 문제) */
+.ph.phbig{width:130px;height:130px;font-size:46px}   /* 'big' 이름은 큰 검은 버튼 스타일과 겹쳐 사진이 작게·검은 테로 보였음 */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 14px}
+.pgrid button{padding:3px;border-width:3px;border-radius:12px;aspect-ratio:1;overflow:hidden}
+.pgrid button img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.pgrid button.cur{border-color:#16a34a}
 
 /* ── 첫 화면(날짜·팀 명단·쿼터 목록) ── */
 .hbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--dark);color:#fff;flex:none;flex-wrap:wrap}
@@ -245,7 +250,7 @@ tr.tot td{font-weight:800;background:#f8fafc}
 /* 클러치 실시간 기록(2026-12-02): 벤치에서 경기를 보며 태블릿으로 누르는 기록표. 인터넷 없이 동작(자료는 이 기기에만 저장).
    자료 구조: DB.members(회원, 주가 바뀌어도 이어짐) · DB.days[날짜] = {roster:{회원:팀}, quarters:[{teams,gq,start,ev,...}]}
    모든 기록은 '사건(ev)'으로 쌓고, 점수·박스스코어·코트 위 선수는 사건을 다시 훑어 계산한다(취소 = 마지막 사건 지우기). */
-const APPV='v7';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
+const APPV='v8';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
 const LS='clutch_live_v1', PK='clp_', TEAMS=['A','B','C'], WD=['일','월','화','수','목','금','토'];
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -435,15 +440,38 @@ function show(html,narrow){modal.innerHTML=`<div class="sheet ${narrow?'narrow':
 function hide(){modal.style.display='none';modal.innerHTML=''}
 function memberSheet(id){const m=mem(id),d=day(),t=d.roster[id];
   show(`<h2>${esc(m.name)}<span class="sp"></span><button data-act="close">닫기</button></h2>
-   <div class="row"><button data-act="photo" data-id="${id}" style="border:none;background:none">${ph(id,'big')}</button>
-     <div><button data-act="photo" data-id="${id}" style="padding:10px 14px;font-weight:700">사진 찍기 · 고르기</button><div class="note" style="margin-top:6px">얼굴이 가운데 오도록 정면에서 찍으면<br>박스스코어 이름 옆에 들어갑니다</div></div></div>
+   <div class="row"><button data-act="photo" data-id="${id}" style="border:none;background:none">${ph(id,'phbig')}</button>
+     <div style="display:flex;flex-direction:column;gap:7px;align-items:flex-start">
+       <button data-act="photo" data-id="${id}" style="padding:10px 14px;font-weight:700">📷 사진 찍기 · 앨범에서 고르기</button>
+       <button data-act="pool" data-id="${id}" style="padding:10px 14px;font-weight:700">🖼 후보 사진에서 고르기</button>
+       ${PH[id]?`<button class="danger" data-act="photoDel" data-id="${id}" style="padding:8px 14px">사진 지우기</button>`:''}
+       <div class="note">얼굴이 가운데 오도록 정면에서 찍으면 박스스코어 이름 옆에 들어갑니다</div></div></div>
    <div class="row"><label>이름</label><input type="text" id="mname" value="${esc(m.name)}" style="width:220px">
      <label style="min-width:auto">등번호</label><input type="number" id="mnum" value="${m.num==null?'':m.num}" style="width:90px" inputmode="numeric"></div>
    <div class="row"><label>오늘 팀</label>${TEAMS.map(x=>`<button class="seg t t${x} ${t===x?'on':''}" data-act="assign" data-id="${id}" data-t="${x}" data-stay="1">${x}팀</button>`).join('')}
      <button class="seg ${!t?'on':''}" data-act="assign" data-id="${id}" data-t="" data-stay="1">안 옴</button></div>
    <div class="row"><label>게스트</label><button class="seg ${m.guest?'on':''}" data-act="guest" data-id="${id}">${m.guest?'✓ 오늘만 온 게스트':'정회원'}</button>
      <span class="sp" style="flex:1"></span><button class="danger" style="padding:10px 14px" data-act="delMember" data-id="${id}">명단에서 지우기</button></div>`,true);
-  const st=document.createElement('style');st.textContent='.ph.big{width:120px;height:120px;font-size:44px}';modal.firstChild.appendChild(st)}
+}
+/* 후보 사진에서 고르기(2026-12-02): 영상에서 모아 둔 그 선수의 얼굴 사진들(온라인 저장소 pool/<회원>.json, 인터넷 필요).
+   그 선수 후보에 맞는 사진이 없으면 [다른 선수 후보·이름 모를 얼굴도 보기]로 전체에서 고른다(사진이 다른 선수 쪽에 잘못 붙어 있을 수 있어서) */
+const POOL={};
+async function poolGet(file){if(POOL[file])return POOL[file];const t=await ghText('pool/'+file);const j=t?JSON.parse(t):{photos:[]};POOL[file]=j;return j}
+async function poolSheet(id,all){const m=mem(id);
+  if(!SY.token)return alert('후보 사진은 온라인 저장소에 있습니다. [백업·온라인 저장]에서 먼저 연결해 주세요.');
+  if(!navigator.onLine)return alert('후보 사진을 불러오려면 인터넷이 필요합니다.');
+  show(`<h2>${esc(m.name)} · 후보 사진<span class="sp"></span><button data-act="member" data-id="${id}">뒤로</button></h2><div class="note">불러오는 중…</div>`,true);
+  try{
+    await poolGet(id+'.json');let html=grid(id,id+'.json','이 선수 후보');
+    if(all){const l=await gh('GET','pool');const files=(Array.isArray(l)?l:[]).map(x=>x.path.slice(5)).filter(f=>f!==id+'.json');
+      for(const f of files.sort((a,b)=>a==='_others.json'?1:b==='_others.json'?-1:0)){const p=await poolGet(f);html+=grid(id,f,p.name+(f==='_others.json'?'':' 후보'))}}
+    show(`<h2>${esc(m.name)} · 후보 사진<span class="sp"></span><button data-act="member" data-id="${id}">뒤로</button></h2>
+     <div class="note">맞는 얼굴을 누르면 ${esc(m.name)} 선수 사진이 됩니다(모든 기기에 반영). AI가 영상에서 모은 사진이라 다른 사람이 섞여 있을 수 있습니다.</div>${html}
+     <div class="row">${all?'':`<button class="seg" data-act="poolAll" data-id="${id}">다른 선수 후보·이름 모를 얼굴도 보기</button>`}
+     ${PH[id]?`<button class="seg danger" data-act="photoDel" data-id="${id}">맞는 사진 없음 → 지금 사진 지우기</button>`:''}</div>`,true)
+  }catch(e){show(`<h2>후보 사진<span class="sp"></span><button data-act="member" data-id="${id}">뒤로</button></h2><div class="note">불러오지 못했습니다: ${esc(e.message)}</div>`,true)}}
+function grid(id,file,title){const photos=(POOL[file]||{}).photos||[];if(!photos.length)return '';
+  return `<h3 style="margin:10px 0 0;font-size:15px">${esc(title)}</h3><div class="pgrid">${photos.map((u,i)=>`<button class="${PH[id]===u?'cur':''}" data-act="poolPick" data-id="${id}" data-f="${file}" data-i="${i}"><img src="${u}" loading="lazy"></button>`).join('')}</div>`}
 function saveMemberInputs(){const n=$('#mname'),u=$('#mnum');if(!n||!n.dataset.id)return}
 function newQSheet(){const d=day(),gs=games(),pairs=[['A','B'],['B','C'],['A','C']];
   // 다음 대진 추천: 3파전은 대진이 돌아가며 한 쿼터씩(직전 쿼터 다음 차례)
@@ -803,6 +831,12 @@ const A={
     if(!confirm(nameOf(d.id)+' 선수를 명단에서 뺄까요? (지난 기록에는 이름이 그대로 남습니다)'))return;
     mem(d.id).hidden=true;delete day().roster[d.id];save();hide();renderHome()},
   photo(d){if(d.id==='draft')draftRead();photoFor=d.id;$('#file').value='';$('#file').click()},
+  pool(d){poolSheet(d.id,false)}, poolAll(d){poolSheet(d.id,true)},
+  poolPick(d){const u=((POOL[d.f]||{}).photos||[])[+d.i];if(!u)return;PH[d.id]=u;try{localStorage.setItem(PK+d.id,u)}catch(e){alert('저장 공간이 부족합니다')}
+    SY.del=SY.del.filter(p=>p!=='photos/'+d.id+'.txt');save();flash(nameOf(d.id)+' 사진을 바꿨습니다');memberSheet(d.id);if(view==='home')renderHome()},
+  photoDel(d){if(!confirm(nameOf(d.id)+' 선수 사진을 지울까요? (모든 기기에서 지워지고, 이름 첫 글자로 표시됩니다)'))return;
+    delete PH[d.id];localStorage.removeItem(PK+d.id);const p='photos/'+d.id+'.txt';if(SY.token&&!SY.del.includes(p)){SY.del.push(p);sySave()}
+    save();flash(nameOf(d.id)+' 사진을 지웠습니다');memberSheet(d.id);if(view==='home')renderHome()},
   lastTeams(){const prev=Object.keys(DB.days).filter(x=>x<DB.cur&&Object.keys(DB.days[x].roster).length).sort().pop();if(!prev)return alert('이전 날짜의 팀 명단이 없습니다.');
     if(!confirm(dlabel(prev)+'의 팀을 그대로 가져올까요? (게스트는 빼고 가져옵니다)'))return;for(const id in DB.days[prev].roster){const m=mem(id);if(m&&!m.guest&&!m.hidden)day().roster[id]=DB.days[prev].roster[id]}save();renderHome()}
 };
