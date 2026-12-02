@@ -245,7 +245,7 @@ tr.tot td{font-weight:800;background:#f8fafc}
 /* 클러치 실시간 기록(2026-12-02): 벤치에서 경기를 보며 태블릿으로 누르는 기록표. 인터넷 없이 동작(자료는 이 기기에만 저장).
    자료 구조: DB.members(회원, 주가 바뀌어도 이어짐) · DB.days[날짜] = {roster:{회원:팀}, quarters:[{teams,gq,start,ev,...}]}
    모든 기록은 '사건(ev)'으로 쌓고, 점수·박스스코어·코트 위 선수는 사건을 다시 훑어 계산한다(취소 = 마지막 사건 지우기). */
-const APPV='v6';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
+const APPV='v7';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
 const LS='clutch_live_v1', PK='clp_', TEAMS=['A','B','C'], WD=['일','월','화','수','목','금','토'];
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -646,7 +646,9 @@ function mergeDay(b,l,r){b=b||{roster:{},quarters:[]};const o=Object.assign({},r
   o.roster=m3(b.roster,l.roster,r.roster);
   o.quarters=ordered(m3(byId(b.quarters),byId(l.quarters),byId(r.quarters),mergeQ),l.quarters,r.quarters);
   if(J(l.qmin)===J(b.qmin))o.qmin=r.qmin;if(o.curQ&&!o.quarters.some(q=>q.id===o.curQ))o.curQ=null;return o}
-function fixPhotos(){for(const id of Object.keys(PH))if(!okPhoto(PH[id])){delete PH[id];localStorage.removeItem(PK+id);const p='photos/'+id+'.txt';delete SY.sha[p];delete SY.h[p]}}
+function fixPhotos(){for(const id of Object.keys(PH))if(!okPhoto(PH[id])){delete PH[id];localStorage.removeItem(PK+id);const p='photos/'+id+'.txt';delete SY.sha[p];delete SY.h[p]}
+  // 받았다고 기록돼 있는데 이 기기에 없는 사진(저장 공간 부족 등으로 못 남긴 것) → 다시 받게 한다
+  for(const p of Object.keys(SY.sha||{}))if(p.startsWith('photos/')&&!okPhoto(PH[p.slice(7,-4)])){delete SY.sha[p];delete SY.h[p]}}
 async function sync(manual){
   if(!SY.token||!SY.repo||syBusy)return;
   if(!navigator.onLine){if(manual)flash('인터넷에 연결되어 있지 않습니다');return}
