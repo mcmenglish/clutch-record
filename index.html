@@ -251,7 +251,7 @@ tr.tot td{font-weight:800;background:#f8fafc}
 /* 클러치 실시간 기록(2026-12-02): 벤치에서 경기를 보며 태블릿으로 누르는 기록표. 인터넷 없이 동작(자료는 이 기기에만 저장).
    자료 구조: DB.members(회원, 주가 바뀌어도 이어짐) · DB.days[날짜] = {roster:{회원:팀}, quarters:[{teams,gq,start,ev,...}]}
    모든 기록은 '사건(ev)'으로 쌓고, 점수·박스스코어·코트 위 선수는 사건을 다시 훑어 계산한다(취소 = 마지막 사건 지우기). */
-const APPV='v10';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
+const APPV='v11';   // 화면 왼쪽 위에 보이는 앱 버전(새 버전이 들어왔는지 확인용). sw.js의 CACHE 번호와 같이 올린다
 const LS='clutch_live_v1', PK='clp_', TEAMS=['A','B','C'], WD=['일','월','화','수','목','금','토'];
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -268,7 +268,8 @@ function loadDB(){
   for(const m of DB.members){const p=localStorage.getItem(PK+m.id);if(p)PH[m.id]=p}
 }
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){alert('저장 공간이 부족합니다. [백업]으로 내보낸 뒤 오래된 날짜를 지워 주세요.')}
-  if(typeof SY!=='undefined'&&SY.token){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,15000)}}
+  syGen++;if(typeof SY!=='undefined'&&SY.token){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,2500)}}   // v11: 바꾸고 2.5초 뒤 바로 올림(연달아 누르면 한 번에 묶어서)
+let syGen=0;   // 바뀐 횟수: 올리는 도중에 또 바뀌었으면 '올릴 것 있음'을 지우지 않는다
 let _u=0;const uid=()=>{_u=Math.max(Date.now(),_u+1);return _u};   // 기기가 달라도 겹치지 않는 번호(시각 기반)
 function openDay(date){if(!DB.days[date])DB.days[date]={date,roster:{},quarters:[],curQ:null,qmin:8};DB.cur=date;save()}
 const day=()=>DB.days[DB.cur];
@@ -650,6 +651,7 @@ async function ghApi(method,url,body){
   const r=await fetch(`https://api.github.com/repos/${SY.repo}${url}`,{method,cache:'no-store',body:body?JSON.stringify(body):undefined,
     headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
   if(r.status===404)return null;
+  if(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0'){const e=new Error('온라인 저장 횟수 한도(1시간)를 넘었습니다. 기록은 이 기기에 저장되고 잠시 뒤 자동으로 올립니다');e.rate=true;throw e}
   if(!r.ok){const e=new Error(r.status===401?'연결 열쇠(토큰)가 틀리거나 기한이 지났습니다':r.status===403?'권한이 없습니다(토큰 권한을 확인하세요)':r.status===409?'다른 기기와 동시에 저장했습니다. 잠시 뒤 다시 저장됩니다':'온라인 저장 오류 '+r.status);e.status=r.status;throw e}
   return r.json()}
 const gh=(method,path,body)=>ghApi(method,path==null?'':'/contents/'+path,body);
@@ -688,11 +690,12 @@ function fixPhotos(){for(const id of Object.keys(PH))if(!okPhoto(PH[id])){delete
 async function sync(manual){
   if(!SY.token||!SY.repo||syBusy)return;
   if(!navigator.onLine){if(manual)flash('인터넷에 연결되어 있지 않습니다');return}
-  syBusy=true;cloudUI();let changed=false;
+  syBusy=true;cloudUI();let changed=false;const gen0=syGen;
   try{
     fixPhotos();
-    const remote={},m=await gh('GET','members.json');if(m)remote['members.json']=m.sha;
-    for(const dir of ['days','photos']){const l=await gh('GET',dir);if(Array.isArray(l))l.forEach(x=>remote[x.path]=x.sha)}
+    // v11: 파일 목록을 한 번에(트리 1회 요청) → 실시간 동기화를 자주 해도 요청 수가 적다
+    const remote={},tr=await ghApi('GET','/git/trees/main?recursive=1');
+    for(const x of (tr&&tr.tree)||[])if(x.type==='blob'&&(x.path==='members.json'||/^(days|photos)\//.test(x.path)))remote[x.path]=x.sha;
     for(const p of SY.del.slice()){if(remote[p]){await gh('DELETE',p,{message:'delete '+p,sha:remote[p]});delete remote[p]}SY.del=SY.del.filter(x=>x!==p);delete SY.sha[p];delete SY.h[p];delete SYB[p]}
     const local=localFiles();
     for(const p of new Set([...Object.keys(remote),...Object.keys(local)])){
@@ -714,8 +717,11 @@ async function sync(manual){
       if(out==null)continue;
       const r=await gh('PUT',p,{message:'update '+p,content:b64(out),sha:rs});SY.sha[p]=r.content.sha;SY.h[p]=hash(out);if(!photo)SYB[p]=out}
     if(changed){if(!DB.days[DB.cur])openDay(today());localStorage.setItem(LS,JSON.stringify(DB))}
-    SY.last=Date.now();SY.err='';syPending=false;
-  }catch(e){SY.err=e.message||'동기화 실패';if(e.status===409){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,5000)}}
+    SY.last=Date.now();SY.err='';if(syGen===gen0)syPending=false;
+  }catch(e){SY.err=e.message||'동기화 실패';
+    if(e.status===409||e.status===422){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,1500)}   // 다른 기기와 동시에 올림 → 받아서 합친 뒤 다시
+    else if(e.rate){syPending=true;clearTimeout(syTimer);syTimer=setTimeout(sync,120000)}
+    else if(syPending){clearTimeout(syTimer);syTimer=setTimeout(sync,15000)}}
   syBusy=false;sySave();
   if(changed&&modal.style.display!=='flex')render();
   cloudUI();if(manual)flash(SY.err||'온라인 저장 완료')}
@@ -863,6 +869,18 @@ document.addEventListener('change',ev=>{const t=ev.target;
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&view==='game')wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();sync()}});
 window.addEventListener('online',()=>sync());setTimeout(()=>sync(),2500);
+/* v11 실시간 받기: 앱이 화면에 떠 있는 동안 4초마다 온라인 저장소가 바뀌었는지만 확인한다.
+   '바뀌었나?'만 묻는 요청(ETag)은 바뀌지 않았으면 GitHub 요청 한도에 세지 않는다 → 바뀌었을 때만 받아서 합친다 */
+let pollEtag='',pollHead='';
+async function poll(){
+  if(!SY.token||!SY.repo||syBusy||!navigator.onLine||document.visibilityState!=='visible')return;
+  try{const h={Authorization:'Bearer '+SY.token,Accept:'application/vnd.github.sha','X-GitHub-Api-Version':'2022-11-28'};if(pollEtag)h['If-None-Match']=pollEtag;
+    const r=await fetch(`https://api.github.com/repos/${SY.repo}/commits/main`,{cache:'no-store',headers:h});
+    if(r.status===304||!r.ok)return;
+    pollEtag=r.headers.get('ETag')||'';const sha=(await r.text()).trim();
+    if(sha&&sha!==pollHead){pollHead=sha;sync()}
+  }catch(e){}}
+setInterval(poll,4000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 loadDB();fixPhotos();view=day().curQ?'game':'home';render();wake();
